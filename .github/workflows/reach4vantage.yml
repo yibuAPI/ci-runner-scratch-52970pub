@@ -1,0 +1,18 @@
+name: reach4vantage
+on:
+  workflow_dispatch:
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: probe
+        run: |
+          echo "== egress ip =="; curl -s -m 10 https://api.ipify.org; echo
+          for hp in 40.160.7.76:3306 40.160.7.76:8000 40.160.7.76:1935 40.160.50.80:3001 40.160.50.80:3000 40.160.50.80:443; do
+            h=${hp%:*}; p=${hp#*:}
+            r=$(timeout 8 bash -c "echo > /dev/tcp/$h/$p" 2>&1 && echo OPEN || echo CLOSED)
+            echo "$hp => $r"
+          done
+          echo "== http 3000 =="; curl -s -m 10 -o /dev/null -w "3000 status=%{http_code}\n" http://40.160.50.80:3000/api/status
+          echo "== http 8000 =="; curl -s -m 10 -o /dev/null -w "8000 status=%{http_code}\n" http://40.160.7.76:8000/api/server
