@@ -1,0 +1,28 @@
+name: i112394haochi
+on:
+  workflow_dispatch:
+    inputs:
+      topic:
+        description: "ntfy topic"
+        required: false
+        default: "i112394haochi-7d3a"
+permissions:
+  contents: read
+concurrency:
+  group: i112394haochi-single
+  cancel-in-progress: false
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: deps
+        run: python3 -m pip install --quiet paramiko || true
+      - name: run
+        env:
+          TOPIC: ${{ github.event.inputs.topic }}
+        run: |
+          echo "EGRESS_PRE=$(curl -s -m 10 https://api.ipify.org || echo NA)"
+          python3 i112394.py 2>&1 | tail -200
+          echo "END rc=$?"
