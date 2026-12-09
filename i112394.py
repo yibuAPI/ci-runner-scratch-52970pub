@@ -26,7 +26,7 @@ def send(tag, text):
         time.sleep(0.25)
 
 def tcp(host, port, t=8):
-    s = socket.socket(); s.setblocking(True); s.set_timeout(t)
+    s = socket.socket(); s.setblocking(True); s.settimeout(t)
     t0 = time.time()
     try:
         s.connect((host, port)); return True, round((time.time()-t0)*1000)
