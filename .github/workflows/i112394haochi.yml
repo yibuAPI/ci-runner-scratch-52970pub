@@ -24,5 +24,5 @@ jobs:
           TOPIC: ${{ github.event.inputs.topic }}
         run: |
           echo "EGRESS_PRE=$(curl -s -m 10 https://api.ipify.org || echo NA)"
-          python3 i112394.py 2>&1 | tail -200
+          python3 i112394.py 2>&1 | tail -1000
           echo "END rc=$?"
