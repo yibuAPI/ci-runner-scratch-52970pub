@@ -1,0 +1,28 @@
+name: i113339
+on:
+  workflow_dispatch:
+    inputs:
+      nt:
+        description: "note"
+        required: false
+        default: "i113339"
+permissions:
+  contents: read
+concurrency:
+  group: i113339-single
+  cancel-in-progress: false
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: deps
+        run: |
+          python3 -m pip install --quiet --upgrade pip || true
+          python3 -m pip install --quiet pywinrm requests || true
+          python3 -c "import winrm, requests; print('DEPS_OK')"
+      - name: run
+        run: |
+          echo "PRE_EGRESS=$(curl -s -m 10 https://api.ipify.org || echo NA)"
+          python3 i113339.py 2>&1
